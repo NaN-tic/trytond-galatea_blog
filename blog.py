@@ -301,3 +301,15 @@ class Comment(DeactivableMixin, ModelSQL, ModelView):
         default = default.copy()
         default['comment_create_date'] = None
         return super(Comment, cls).copy(comments, default=default)
+
+    def get_rec_name(self, name):
+        parts = []
+        if self.user:
+            parts.append(self.user.rec_name)
+        if self.comment_create_date is not None:
+            parts.append(str(self.comment_create_date))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('user.rec_name', *clause[1:])]
